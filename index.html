@@ -31,6 +31,7 @@
         <button class="icon-btn" id="soundToggleBtn" title="Toggle timer sounds">🔊</button>
         <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light mode">🌙</button>
         <button class="btn btn-outline btn-sm" id="openBankManagerBtn" style="display: none;">📚 Manage Bank</button>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">🚪 Logout</button>
       </div>
     </div>
   </header>
@@ -519,6 +520,14 @@
         const manageBtn = document.getElementById("openBankManagerBtn");
         if (manageBtn) {
           manageBtn.style.display = (profile && profile.role === "admin") ? "" : "none";
+        }
+
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (logoutBtn) {
+          logoutBtn.addEventListener("click", async () => {
+            await window.sb.auth.signOut();
+            window.location.replace("./login.html");
+          });
         }
 
         const guard = document.getElementById("authGuardStyle");
