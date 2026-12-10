@@ -1,9 +1,8 @@
 /* ==========================================================================
-   ExamPrep Pro — Complete Exam Simulator Engine (Connected to Supabase)
+   ExamPrep Pro — Complete Exam Simulator Engine (Live Supabase Only)
    ========================================================================== */
 
 const STORAGE_KEYS = {
-  BANK: "examprep_pro_bank_v1",
   HISTORY: "examprep_pro_history_v1",
   MISTAKES: "examprep_pro_mistakes_v1",
   ACTIVE: "examprep_pro_active_v1",
@@ -57,420 +56,11 @@ const REFERENCE_DATA = {
   ]
 };
 
-/* ==================== DEFAULT 48 ENTRANCE QUESTIONS (FALLBACK) ==================== */
-const DEFAULT_QUESTIONS = [
-  // ---------- BIOLOGY (12) ----------
-  {
-    id: "bio-1", subject: "Biology", year: 2015, topic: "Cell Biology", difficulty: "Easy",
-    question: "Which organelle is primarily responsible for ATP synthesis via oxidative phosphorylation in eukaryotic cells?",
-    options: ["Ribosome", "Mitochondrion", "Golgi apparatus", "Lysosome"],
-    answer: 1,
-    explanation: "Mitochondria carry out aerobic cellular respiration, generating the majority of cellular ATP through the electron transport chain and oxidative phosphorylation on the inner membrane.",
-    reference: "Grade 11 Biology, Unit 3, p. 92"
-  },
-  {
-    id: "bio-2", subject: "Biology", year: 2016, topic: "Genetics", difficulty: "Medium",
-    question: "In a Mendelian monohybrid cross between two heterozygous tall pea plants (Tt × Tt), what is the expected phenotypic ratio of tall to short offspring?",
-    options: ["1 : 1", "2 : 1", "3 : 1", "9 : 3 : 3 : 1"],
-    answer: 2,
-    explanation: "Crossing Tt × Tt produces genotypes TT, Tt, Tt, and tt (1:2:1). Since T is dominant over t, three offspring are tall and one is short, giving a 3:1 phenotypic ratio.",
-    reference: "Grade 12 Biology, Unit 4, p. 142"
-  },
-  {
-    id: "bio-3", subject: "Biology", year: 2017, topic: "Enzymes", difficulty: "Medium",
-    question: "How does a competitive inhibitor reduce the rate of an enzyme-catalyzed reaction?",
-    options: [
-      "By permanently denaturing the enzyme",
-      "By binding directly to the active site and blocking the substrate",
-      "By binding only to an allosteric site",
-      "By lowering the activation energy of the reaction"
-    ],
-    answer: 1,
-    explanation: "Competitive inhibitors resemble the normal substrate and bind reversibly to the enzyme's active site, preventing substrate molecules from binding.",
-    reference: "Grade 11 Biology, Unit 2, p. 68"
-  },
-  {
-    id: "bio-4", subject: "Biology", year: 2018, topic: "Photosynthesis", difficulty: "Hard",
-    question: "Where do the light-independent reactions (Calvin cycle) of photosynthesis take place?",
-    options: ["Thylakoid lumen", "Chloroplast stroma", "Mitochondrial matrix", "Cytoplasm"],
-    answer: 1,
-    explanation: "Light-dependent reactions occur on the thylakoid membranes, while the Calvin cycle uses ATP and NADPH to fix CO₂ into glucose inside the chloroplast stroma.",
-    reference: "Grade 11 Biology, Unit 4, p. 124"
-  },
-  {
-    id: "bio-5", subject: "Biology", year: 2015, topic: "Ecology", difficulty: "Easy",
-    question: "Which organisms occupy the first trophic level in a terrestrial food chain?",
-    options: ["Primary consumers", "Decomposers", "Autotrophic producers", "Secondary consumers"],
-    answer: 2,
-    explanation: "Autotrophs (such as green plants and algae) convert solar energy into chemical energy, forming the base (first trophic level) of an ecosystem.",
-    reference: "Grade 12 Biology, Unit 1, p. 14"
-  },
-  {
-    id: "bio-6", subject: "Biology", year: 2016, topic: "Human Physiology", difficulty: "Medium",
-    question: "Which hormone secreted by the beta cells of the pancreas lowers elevated blood glucose levels?",
-    options: ["Glucagon", "Adrenaline", "Insulin", "Thyroxine"],
-    answer: 2,
-    explanation: "Insulin stimulates cells to take up glucose from the blood and promotes glycogen storage in the liver and muscles, reducing blood glucose levels.",
-    reference: "Grade 11 Biology, Unit 5, p. 176"
-  },
-  {
-    id: "bio-7", subject: "Biology", year: 2017, topic: "Microbiology", difficulty: "Easy",
-    question: "Bacteria are classified as prokaryotes primarily because they lack:",
-    options: ["Ribosomes", "Cell membrane", "Genetic material (DNA)", "A membrane-bound nucleus"],
-    answer: 3,
-    explanation: "Prokaryotes possess DNA, ribosomes, and a plasma membrane, but their circular DNA lies in a nucleoid region without a nuclear envelope.",
-    reference: "Grade 12 Biology, Unit 2, p. 51"
-  },
-  {
-    id: "bio-8", subject: "Biology", year: 2018, topic: "Evolution", difficulty: "Hard",
-    question: "The human arm, whale flipper, and bat wing share a similar bone layout despite different functions. These are examples of:",
-    options: ["Analogous structures", "Homologous structures", "Vestigial organs", "Convergent traits"],
-    answer: 1,
-    explanation: "Homologous structures share common anatomical origin from a shared ancestor, even when adapted for different functions through divergent evolution.",
-    reference: "Grade 12 Biology, Unit 5, p. 198"
-  },
-  {
-    id: "bio-9", subject: "Biology", year: 2015, topic: "Cell Division", difficulty: "Medium",
-    question: "During which stage of mitosis do sister chromatids separate and move toward opposite poles of the cell?",
-    options: ["Prophase", "Metaphase", "Anaphase", "Telophase"],
-    answer: 2,
-    explanation: "In anaphase, centromeres split and spindle fibers shorten, pulling sister chromatids apart to opposite poles.",
-    reference: "Grade 11 Biology, Unit 3, p. 105"
-  },
-  {
-    id: "bio-10", subject: "Biology", year: 2016, topic: "Molecular Biology", difficulty: "Hard",
-    question: "Which enzyme synthesizes a complementary mRNA strand from a DNA template during transcription?",
-    options: ["DNA ligase", "RNA polymerase", "DNA helicase", "Reverse transcriptase"],
-    answer: 1,
-    explanation: "RNA polymerase binds to the promoter region on DNA and catalyzes the synthesis of mRNA complementary to the template strand.",
-    reference: "Grade 12 Biology, Unit 4, p. 158"
-  },
-  {
-    id: "bio-11", subject: "Biology", year: 2017, topic: "Plant Biology", difficulty: "Easy",
-    question: "Which vascular tissue transports water and dissolved minerals upward from roots to leaves?",
-    options: ["Phloem", "Xylem", "Parenchyma", "Epidermis"],
-    answer: 1,
-    explanation: "Xylem vessels and tracheids conduct water and mineral ions unidirectionally upward via transpiration pull, whereas phloem transports organic nutrients.",
-    reference: "Grade 11 Biology, Unit 4, p. 136"
-  },
-  {
-    id: "bio-12", subject: "Biology", year: 2018, topic: "Immunity", difficulty: "Medium",
-    question: "Which immune cells differentiate into plasma cells to secrete specific antibodies?",
-    options: ["Red blood cells", "Platelets", "B-lymphocytes", "Neutrophils"],
-    answer: 2,
-    explanation: "Upon activation by an antigen, B-lymphocytes proliferate and differentiate into plasma cells that produce antibodies for humoral immunity.",
-    reference: "Grade 12 Biology, Unit 2, p. 79"
-  },
-
-  // ---------- MATHEMATICS (12) ----------
-  {
-    id: "math-1", subject: "Mathematics", year: 2015, topic: "Algebra", difficulty: "Easy",
-    question: "What is the solution to the linear equation 2x − 5 = 11?",
-    options: ["x = 3", "x = 6", "x = 8", "x = 16"],
-    answer: 2,
-    explanation: "Add 5 to both sides: 2x = 16. Divide both sides by 2: x = 8.",
-    reference: "Grade 11 Mathematics, Unit 1, p. 12"
-  },
-  {
-    id: "math-2", subject: "Mathematics", year: 2016, topic: "Functions", difficulty: "Medium",
-    question: "If f(x) = 3x² − 2x + 1, what is the value of f(−2)?",
-    options: ["9", "13", "17", "21"],
-    answer: 2,
-    explanation: "Substitute x = −2: f(−2) = 3(−2)² − 2(−2) + 1 = 3(4) + 4 + 1 = 12 + 4 + 1 = 17.",
-    reference: "Grade 11 Mathematics, Unit 2, p. 45"
-  },
-  {
-    id: "math-3", subject: "Mathematics", year: 2017, topic: "Sequences", difficulty: "Medium",
-    question: "Find the 10th term of the arithmetic sequence: 4, 7, 10, 13, ...",
-    options: ["28", "31", "34", "37"],
-    answer: 1,
-    explanation: "Here a₁ = 4 and common difference d = 3. Using a_n = a₁ + (n − 1)d: a₁₀ = 4 + 9(3) = 4 + 27 = 31.",
-    reference: "Grade 12 Mathematics, Unit 1, p. 18"
-  },
-  {
-    id: "math-4", subject: "Mathematics", year: 2018, topic: "Logarithms", difficulty: "Medium",
-    question: "Evaluate: log₂(32) + log₃(9)",
-    options: ["5", "6", "7", "8"],
-    answer: 2,
-    explanation: "Since 2⁵ = 32, log₂(32) = 5. Since 3² = 9, log₃(9) = 2. Therefore, 5 + 2 = 7.",
-    reference: "Grade 11 Mathematics, Unit 3, p. 88"
-  },
-  {
-    id: "math-5", subject: "Mathematics", year: 2015, topic: "Calculus", difficulty: "Medium",
-    question: "What is the first derivative f'(x) of f(x) = 4x³ − 6x + 5?",
-    options: ["12x² − 6", "12x² + 5", "4x² − 6", "12x³ − 6"],
-    answer: 0,
-    explanation: "Apply the power rule term by term: d/dx(4x³) = 12x², d/dx(−6x) = −6, and d/dx(5) = 0, giving 12x² − 6.",
-    reference: "Grade 12 Mathematics, Unit 3, p. 112"
-  },
-  {
-    id: "math-6", subject: "Mathematics", year: 2016, topic: "Calculus", difficulty: "Hard",
-    question: "Evaluate the definite integral: ∫₀² 3x² dx",
-    options: ["4", "6", "8", "12"],
-    answer: 2,
-    explanation: "The antiderivative of 3x² is x³. Evaluating from 0 to 2 gives 2³ − 0³ = 8 − 0 = 8.",
-    reference: "Grade 12 Mathematics, Unit 4, p. 165"
-  },
-  {
-    id: "math-7", subject: "Mathematics", year: 2017, topic: "Trigonometry", difficulty: "Easy",
-    question: "What is the exact value of sin(30°) + cos(60°)?",
-    options: ["0", "0.5", "1", "√3"],
-    answer: 2,
-    explanation: "sin(30°) = 1/2 and cos(60°) = 1/2. Their sum is 1/2 + 1/2 = 1.",
-    reference: "Grade 11 Mathematics, Unit 4, p. 134"
-  },
-  {
-    id: "math-8", subject: "Mathematics", year: 2018, topic: "Matrices", difficulty: "Medium",
-    question: "Calculate the determinant of the 2×2 matrix [[5, 2], [3, 4]].",
-    options: ["11", "14", "20", "26"],
-    answer: 1,
-    explanation: "For [[a, b], [c, d]], det = ad − bc = (5)(4) − (2)(3) = 20 − 6 = 14.",
-    reference: "Grade 11 Mathematics, Unit 6, p. 221"
-  },
-  {
-    id: "math-9", subject: "Mathematics", year: 2015, topic: "Probability", difficulty: "Easy",
-    question: "A fair six-sided die is rolled once. What is the probability of obtaining an even number?",
-    options: ["1/6", "1/3", "1/2", "2/3"],
-    answer: 2,
-    explanation: "There are 3 even outcomes {2, 4, 6} out of 6 equally likely outcomes: P = 3/6 = 1/2.",
-    reference: "Grade 11 Mathematics, Unit 5, p. 190"
-  },
-  {
-    id: "math-10", subject: "Mathematics", year: 2016, topic: "Coordinate Geometry", difficulty: "Medium",
-    question: "Find the slope of the straight line passing through the points (2, 3) and (6, 11).",
-    options: ["1/2", "2", "3", "4"],
-    answer: 1,
-    explanation: "Using m = (y₂ − y₁) / (x₂ − x₁) = (11 − 3) / (6 − 2) = 8 / 4 = 2.",
-    reference: "Grade 11 Mathematics, Unit 3, p. 102"
-  },
-  {
-    id: "math-11", subject: "Mathematics", year: 2017, topic: "Limits", difficulty: "Hard",
-    question: "Evaluate the limit: lim (x → 3) of (x² − 9) / (x − 3)",
-    options: ["0", "3", "6", "Undefined"],
-    answer: 2,
-    explanation: "Factor the numerator: (x − 3)(x + 3) / (x − 3) = x + 3 for x ≠ 3. Substituting x = 3 yields 3 + 3 = 6.",
-    reference: "Grade 12 Mathematics, Unit 2, p. 64"
-  },
-  {
-    id: "math-12", subject: "Mathematics", year: 2018, topic: "Complex Numbers", difficulty: "Hard",
-    question: "Simplify the product of complex conjugates: (2 + 3i)(2 − 3i)",
-    options: ["−5", "4 − 9i", "13", "4 + 9i"],
-    answer: 2,
-    explanation: "(2 + 3i)(2 − 3i) = 2² − (3i)² = 4 − 9i². Since i² = −1, this equals 4 − 9(−1) = 4 + 9 = 13.",
-    reference: "Grade 11 Mathematics, Unit 7, p. 256"
-  },
-
-  // ---------- PHYSICS (12) ----------
-  {
-    id: "phy-1", subject: "Physics", year: 2015, topic: "Kinematics", difficulty: "Easy",
-    question: "A car starts from rest and accelerates uniformly at 3 m/s² for 4 seconds. What distance does it cover?",
-    options: ["12 m", "18 m", "24 m", "48 m"],
-    answer: 2,
-    explanation: "Using s = ut + ½at² with u = 0, a = 3 m/s², t = 4 s: s = 0 + ½(3)(4²) = 1.5 × 16 = 24 m.",
-    reference: "Grade 11 Physics, Unit 3, p. 66"
-  },
-  {
-    id: "phy-2", subject: "Physics", year: 2016, topic: "Newton's Laws", difficulty: "Easy",
-    question: "What net force is required to give a 5 kg block an acceleration of 4 m/s²?",
-    options: ["1.25 N", "9 N", "20 N", "40 N"],
-    answer: 2,
-    explanation: "By Newton's Second Law, F = ma = 5 kg × 4 m/s² = 20 N.",
-    reference: "Grade 11 Physics, Unit 4, p. 94"
-  },
-  {
-    id: "phy-3", subject: "Physics", year: 2017, topic: "Work & Energy", difficulty: "Medium",
-    question: "Calculate the kinetic energy of a 2 kg object moving at a speed of 6 m/s.",
-    options: ["12 J", "24 J", "36 J", "72 J"],
-    answer: 2,
-    explanation: "KE = ½mv² = ½(2 kg)(6 m/s)² = 1 × 36 = 36 J.",
-    reference: "Grade 11 Physics, Unit 5, p. 129"
-  },
-  {
-    id: "phy-4", subject: "Physics", year: 2018, topic: "Electricity", difficulty: "Easy",
-    question: "A steady current of 2 A flows through a resistor connected across a 12 V battery. What is its resistance?",
-    options: ["0.17 Ω", "6 Ω", "10 Ω", "24 Ω"],
-    answer: 1,
-    explanation: "By Ohm's Law, R = V / I = 12 V / 2 A = 6 Ω.",
-    reference: "Grade 12 Physics, Unit 5, p. 142"
-  },
-  {
-    id: "phy-5", subject: "Physics", year: 2015, topic: "Circuits", difficulty: "Medium",
-    question: "Two identical 6 Ω resistors are connected in parallel. What is their equivalent resistance?",
-    options: ["3 Ω", "6 Ω", "9 Ω", "12 Ω"],
-    answer: 0,
-    explanation: "1/R_eq = 1/6 + 1/6 = 2/6 = 1/3, therefore R_eq = 3 Ω.",
-    reference: "Grade 12 Physics, Unit 5, p. 151"
-  },
-  {
-    id: "phy-6", subject: "Physics", year: 2016, topic: "Waves", difficulty: "Medium",
-    question: "A transverse wave has a frequency of 50 Hz and a wavelength of 0.4 m. What is the speed of the wave?",
-    options: ["12.5 m/s", "20 m/s", "50.4 m/s", "125 m/s"],
-    answer: 1,
-    explanation: "Wave speed v = fλ = 50 Hz × 0.4 m = 20 m/s.",
-    reference: "Grade 12 Physics, Unit 2, p. 48"
-  },
-  {
-    id: "phy-7", subject: "Physics", year: 2017, topic: "Optics", difficulty: "Medium",
-    question: "An object is placed 20 cm in front of a concave mirror of focal length 10 cm. Where is the image formed?",
-    options: ["10 cm in front of the mirror", "20 cm in front of the mirror", "20 cm behind the mirror", "At infinity"],
-    answer: 1,
-    explanation: "Using 1/f = 1/u + 1/v: 1/10 = 1/20 + 1/v → 1/v = 1/20 → v = 20 cm in front of the mirror (at the center of curvature).",
-    reference: "Grade 12 Physics, Unit 3, p. 84"
-  },
-  {
-    id: "phy-8", subject: "Physics", year: 2018, topic: "Gravitation", difficulty: "Hard",
-    question: "If the distance between the centers of two masses is doubled while their masses stay constant, the gravitational force between them becomes:",
-    options: ["Half as large", "One-fourth as large", "Twice as large", "Four times as large"],
-    answer: 1,
-    explanation: "Gravitational force follows an inverse-square law (F ∝ 1/r²). Doubling r changes the force by 1/(2²) = 1/4.",
-    reference: "Grade 11 Physics, Unit 7, p. 188"
-  },
-  {
-    id: "phy-9", subject: "Physics", year: 2015, topic: "Thermodynamics", difficulty: "Medium",
-    question: "The First Law of Thermodynamics (ΔU = Q − W) is a direct expression of which fundamental principle?",
-    options: ["Conservation of momentum", "Conservation of charge", "Conservation of energy", "Increase of entropy"],
-    answer: 2,
-    explanation: "The First Law states that heat added to a system equals the change in internal energy plus work done by the system—a direct statement of energy conservation.",
-    reference: "Grade 12 Physics, Unit 1, p. 19"
-  },
-  {
-    id: "phy-10", subject: "Physics", year: 2016, topic: "Momentum", difficulty: "Hard",
-    question: "A 4 kg trolley moving at 3 m/s collides and sticks to a stationary 2 kg trolley on a frictionless track. What is their common speed after collision?",
-    options: ["1.5 m/s", "2.0 m/s", "2.5 m/s", "3.0 m/s"],
-    answer: 1,
-    explanation: "By conservation of momentum: (4)(3) + (2)(0) = (4 + 2)v → 12 = 6v → v = 2.0 m/s.",
-    reference: "Grade 11 Physics, Unit 6, p. 162"
-  },
-  {
-    id: "phy-11", subject: "Physics", year: 2017, topic: "Electromagnetism", difficulty: "Hard",
-    question: "What is the SI unit of magnetic flux density (magnetic field strength B)?",
-    options: ["Weber (Wb)", "Henry (H)", "Tesla (T)", "Farad (F)"],
-    answer: 2,
-    explanation: "Magnetic field strength (flux density B) is measured in Teslas (1 T = 1 Wb/m² = 1 N/(A·m)).",
-    reference: "Grade 12 Physics, Unit 6, p. 178"
-  },
-  {
-    id: "phy-12", subject: "Physics", year: 2018, topic: "Modern Physics", difficulty: "Hard",
-    question: "In the photoelectric effect, increasing the frequency of incident light (above threshold frequency) directly increases the:",
-    options: [
-      "Work function of the metal",
-      "Maximum kinetic energy of emitted electrons",
-      "Threshold wavelength",
-      "Mass of each photoelectron"
-    ],
-    answer: 1,
-    explanation: "From Einstein's equation KE_max = hf − φ, raising the frequency f increases photon energy hf, thereby raising the maximum kinetic energy of emitted electrons.",
-    reference: "Grade 12 Physics, Unit 8, p. 232"
-  },
-
-  // ---------- CHEMISTRY (12) ----------
-  {
-    id: "chem-1", subject: "Chemistry", year: 2015, topic: "Atomic Structure", difficulty: "Easy",
-    question: "How many protons are found in the nucleus of a neutral Carbon-12 atom (atomic number Z = 6)?",
-    options: ["4", "6", "12", "18"],
-    answer: 1,
-    explanation: "The atomic number Z defines the number of protons in an atom's nucleus. For carbon, Z = 6.",
-    reference: "Grade 11 Chemistry, Unit 1, p. 14"
-  },
-  {
-    id: "chem-2", subject: "Chemistry", year: 2016, topic: "Periodic Table", difficulty: "Easy",
-    question: "Elements in Group 17 (VIIA) of the periodic table—including F, Cl, Br, and I—are collectively called:",
-    options: ["Alkali metals", "Alkaline earth metals", "Halogens", "Noble gases"],
-    answer: 2,
-    explanation: "Group 17 elements have 7 valence electrons and readily form salts with metals; they are known as halogens.",
-    reference: "Grade 11 Chemistry, Unit 2, p. 58"
-  },
-  {
-    id: "chem-3", subject: "Chemistry", year: 2017, topic: "Chemical Bonding", difficulty: "Medium",
-    question: "What type of chemical bond is formed by the complete transfer of electrons from a metal atom to a non-metal atom?",
-    options: ["Non-polar covalent bond", "Ionic bond", "Metallic bond", "Hydrogen bond"],
-    answer: 1,
-    explanation: "Electron transfer creates oppositely charged ions (cations and anions) held together by strong electrostatic attraction, forming an ionic bond.",
-    reference: "Grade 11 Chemistry, Unit 3, p. 86"
-  },
-  {
-    id: "chem-4", subject: "Chemistry", year: 2018, topic: "Stoichiometry", difficulty: "Medium",
-    question: "What is the molar mass of sulfuric acid (H₂SO₄)? (Atomic masses: H = 1, S = 32, O = 16)",
-    options: ["49 g/mol", "82 g/mol", "98 g/mol", "100 g/mol"],
-    answer: 2,
-    explanation: "Molar mass = 2(1) + 32 + 4(16) = 2 + 32 + 64 = 98 g/mol.",
-    reference: "Grade 11 Chemistry, Unit 4, p. 119"
-  },
-  {
-    id: "chem-5", subject: "Chemistry", year: 2015, topic: "Acids & Bases", difficulty: "Medium",
-    question: "Calculate the pH of a 0.001 M (10⁻³ M) aqueous solution of the strong acid HCl.",
-    options: ["1", "2", "3", "11"],
-    answer: 2,
-    explanation: "HCl dissociates completely, so [H⁺] = 10⁻³ M. Therefore, pH = −log₁₀(10⁻³) = 3.",
-    reference: "Grade 12 Chemistry, Unit 2, p. 62"
-  },
-  {
-    id: "chem-6", subject: "Chemistry", year: 2016, topic: "Gas Laws", difficulty: "Medium",
-    question: "At constant temperature, if the pressure on a fixed mass of an ideal gas is doubled, its volume will:",
-    options: ["Double", "Remain unchanged", "Decrease to half", "Quadruple"],
-    answer: 2,
-    explanation: "By Boyle's Law (P₁V₁ = P₂V₂), pressure and volume are inversely proportional at constant temperature, so doubling P halves V.",
-    reference: "Grade 11 Chemistry, Unit 5, p. 154"
-  },
-  {
-    id: "chem-7", subject: "Chemistry", year: 2017, topic: "Chemical Equilibrium", difficulty: "Hard",
-    question: "What is the effect of adding a catalyst to a reversible chemical reaction that is already at equilibrium?",
-    options: [
-      "It shifts equilibrium toward products",
-      "It shifts equilibrium toward reactants",
-      "It increases the equilibrium constant Kc",
-      "It speeds up forward and reverse reactions equally without shifting equilibrium"
-    ],
-    answer: 3,
-    explanation: "A catalyst lowers activation energy equally for both forward and reverse paths; equilibrium is reached faster, but its position and Kc remain unchanged.",
-    reference: "Grade 11 Chemistry, Unit 6, p. 196"
-  },
-  {
-    id: "chem-8", subject: "Chemistry", year: 2018, topic: "Electrochemistry", difficulty: "Medium",
-    question: "In any electrochemical cell (galvanic or electrolytic), oxidation always takes place at the:",
-    options: ["Cathode", "Anode", "Salt bridge", "Electrolyte only"],
-    answer: 1,
-    explanation: "By definition, oxidation (loss of electrons) always occurs at the anode, while reduction (gain of electrons) always occurs at the cathode.",
-    reference: "Grade 12 Chemistry, Unit 4, p. 138"
-  },
-  {
-    id: "chem-9", subject: "Chemistry", year: 2015, topic: "Organic Chemistry", difficulty: "Easy",
-    question: "What is the general molecular formula for acyclic saturated hydrocarbons (alkanes)?",
-    options: ["C_nH_{2n−2}", "C_nH_{2n}", "C_nH_{2n+2}", "C_nH_n"],
-    answer: 2,
-    explanation: "Alkanes contain only single C–C bonds and follow the homologous series formula C_nH_{2n+2}.",
-    reference: "Grade 11 Chemistry, Unit 7, p. 225"
-  },
-  {
-    id: "chem-10", subject: "Chemistry", year: 2016, topic: "Organic Chemistry", difficulty: "Medium",
-    question: "Which functional group characterizes all alcohols?",
-    options: ["Carboxyl group (−COOH)", "Carbonyl group (>C=O)", "Hydroxyl group (−OH)", "Amino group (−NH₂)"],
-    answer: 2,
-    explanation: "Alcohols contain one or more hydroxyl (−OH) groups bonded to a saturated carbon atom.",
-    reference: "Grade 12 Chemistry, Unit 6, p. 204"
-  },
-  {
-    id: "chem-11", subject: "Chemistry", year: 2017, topic: "Thermochemistry", difficulty: "Medium",
-    question: "A chemical reaction with a negative enthalpy change (ΔH < 0) is classified as:",
-    options: ["Endothermic", "Exothermic", "Isothermal", "Catalytic"],
-    answer: 1,
-    explanation: "When ΔH < 0, the products have lower enthalpy than the reactants, meaning heat energy is released to the surroundings (exothermic).",
-    reference: "Grade 12 Chemistry, Unit 3, p. 98"
-  },
-  {
-    id: "chem-12", subject: "Chemistry", year: 2018, topic: "Redox Reactions", difficulty: "Hard",
-    question: "What is the oxidation number of manganese (Mn) in potassium permanganate (KMnO₄)?",
-    options: ["+2", "+4", "+6", "+7"],
-    answer: 3,
-    explanation: "K is +1 and each O is −2. Setting the sum to zero: (+1) + x + 4(−2) = 0 → x − 7 = 0 → x = +7.",
-    reference: "Grade 12 Chemistry, Unit 4, p. 129"
-  }
-];
-
 /* ==================== APPLICATION STATE ==================== */
-let questionBank = [];
+let questionBank = []; // Memory-only; never saved to website localStorage
+let isSyncingBank = true;
 let attemptHistory = [];
-let mistakeBank = {}; // { questionId: { wrongCount, streak } }
+let mistakeBank = {};
 let prefs = { theme: "light", font: "md", sound: true, studentName: "" };
 let selectedMode = "strict";
 
@@ -487,11 +77,20 @@ let calcExpr = "";
 let calcLastAns = 0;
 let calcDegMode = true;
 
-/* ==================== SUPABASE QUESTION SYNC ==================== */
+/* ==================== SUPABASE QUESTION SYNC & ADMIN CONTROLS ==================== */
+function normalizeSubject(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (s.startsWith("bio")) return "Biology";
+  if (s.startsWith("math")) return "Mathematics";
+  if (s.startsWith("phy")) return "Physics";
+  if (s.startsWith("chem")) return "Chemistry";
+  return raw ? String(raw).trim() : "Biology";
+}
+
 function rowToQuestion(row) {
   return {
     id: String(row.id),
-    subject: row.subject || "Biology",
+    subject: normalizeSubject(row.subject),
     source: row.source || "New Curriculum",
     year: Number(row.year) || 2018,
     topic: row.topic || "General",
@@ -511,15 +110,23 @@ function rowToQuestion(row) {
 
 function questionToRow(q) {
   const letters = ["A", "B", "C", "D"];
-  const idx = Number(q.answer ?? q.answer_index ?? 0);
+  const rawAns = q.answer ?? q.answer_index ?? q.answer_letter ?? 0;
+  let idx = 0;
+  if (typeof rawAns === "string" && letters.includes(rawAns.trim().toUpperCase())) {
+    idx = letters.indexOf(rawAns.trim().toUpperCase());
+  } else if (Number.isFinite(Number(rawAns))) {
+    idx = Number(rawAns);
+  }
+
   const opts = Array.isArray(q.options)
     ? q.options
     : [q.option_a || "", q.option_b || "", q.option_c || "", q.option_d || ""];
-  const subjPrefix = (q.subject || "q").toLowerCase().slice(0, 4);
+  const subj = normalizeSubject(q.subject);
+  const subjPrefix = subj.toLowerCase().slice(0, 4);
 
   return {
-    id: String(q.id || `${subjPrefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
-    subject: q.subject || "Biology",
+    id: String(q.id || `${subjPrefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`),
+    subject: subj,
     source: q.source || "New Curriculum",
     year: Number(q.year) || 2018,
     topic: q.topic || "General",
@@ -538,7 +145,14 @@ function questionToRow(q) {
 }
 
 async function syncQuestionsFromSupabase(showNotify = false) {
-  if (!window.sb) return;
+  if (!window.sb) {
+    isSyncingBank = false;
+    renderDashboard();
+    return;
+  }
+  isSyncingBank = true;
+  renderDashboard();
+
   try {
     let allRows = [];
     let from = 0;
@@ -553,7 +167,9 @@ async function syncQuestionsFromSupabase(showNotify = false) {
 
       if (error) {
         console.error("Supabase question fetch error:", error.message);
-        if (showNotify) showToast("⚠️ Could not load questions from database.");
+        isSyncingBank = false;
+        renderDashboard();
+        showToast(`⚠️ Database error: ${error.message}`);
         return;
       }
       if (!data || data.length === 0) break;
@@ -563,34 +179,61 @@ async function syncQuestionsFromSupabase(showNotify = false) {
       from += batchSize;
     }
 
-    if (allRows.length > 0) {
-      questionBank = allRows;
-      saveStorage(STORAGE_KEYS.BANK, questionBank);
-      renderDashboard();
-      if (!document.getElementById("bankModal").classList.contains("hidden")) {
-        renderBankCounts();
-      }
-      if (showNotify) {
-        showToast(`✅ Synced ${questionBank.length} questions from database!`);
-      }
+    questionBank = allRows;
+    isSyncingBank = false;
+    renderDashboard();
+
+    const bankModal = document.getElementById("bankModal");
+    if (bankModal && !bankModal.classList.contains("hidden")) {
+      renderBankCounts();
+    }
+    if (showNotify) {
+      showToast(`✅ Loaded ${questionBank.length} Admin questions from database!`);
     }
   } catch (err) {
     console.error("Failed to sync questions:", err);
+    isSyncingBank = false;
+    renderDashboard();
   }
 }
 
 async function saveQuestionsToSupabase(questionsArray) {
   if (!window.sb) throw new Error("Supabase not connected");
-  const rows = questionsArray.map(questionToRow);
+  const uniqueMap = new Map();
+  questionsArray.map(questionToRow).forEach(r => uniqueMap.set(r.id, r));
+  const cleanRows = Array.from(uniqueMap.values());
+
   const { error } = await window.sb
     .from("question")
-    .upsert(rows, { onConflict: "id" });
+    .upsert(cleanRows, { onConflict: "id" });
   if (error) throw error;
-  return rows.map(rowToQuestion);
+  return cleanRows.map(rowToQuestion);
+}
+
+async function deleteSubjectFromSupabase(subject) {
+  if (!window.sb) throw new Error("Supabase not connected");
+  const { error } = await window.sb
+    .from("question")
+    .delete()
+    .eq("subject", subject);
+  if (error) throw error;
+}
+
+async function deleteAllQuestionsFromSupabase() {
+  if (!window.sb) throw new Error("Supabase not connected");
+  const { error } = await window.sb
+    .from("question")
+    .delete()
+    .neq("id", "");
+  if (error) throw error;
 }
 
 /* ==================== INITIALIZATION ==================== */
 document.addEventListener("DOMContentLoaded", async () => {
+  // Never store question bank in browser localStorage
+  localStorage.removeItem("examprep_pro_bank_v1");
+  localStorage.removeItem("examprep_pro_bank_v2");
+
   loadStorage();
   applyPrefs();
   bindEvents();
@@ -600,11 +243,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function loadStorage() {
-  try {
-    const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEYS.BANK));
-    questionBank = Array.isArray(savedBank) && savedBank.length ? savedBank : cloneData(DEFAULT_QUESTIONS);
-  } catch { questionBank = cloneData(DEFAULT_QUESTIONS); }
-
   try {
     attemptHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
   } catch { attemptHistory = []; }
@@ -661,7 +299,6 @@ function playBeep(freq = 880, duration = 0.16, count = 1) {
 
 /* ==================== EVENT BINDINGS ==================== */
 function bindEvents() {
-  // Topbar controls
   document.getElementById("brandHome").addEventListener("click", () => {
     if (examState && !examState.submitted) {
       if (!confirm("Return to dashboard? Your exam progress is auto-saved and can be resumed later.")) return;
@@ -698,7 +335,6 @@ function bindEvents() {
     saveStorage(STORAGE_KEYS.PREFS, prefs);
   });
 
-  // Study mode selector
   document.querySelectorAll(".mode-card").forEach(card => {
     card.addEventListener("click", () => {
       document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("active"));
@@ -707,22 +343,18 @@ function bindEvents() {
     });
   });
 
-  // Custom timer toggle
   document.getElementById("cfgTimer").addEventListener("change", e => {
     document.getElementById("customTimerWrap").classList.toggle("hidden", e.target.value !== "custom");
   });
 
-  // Subject cards delegation
   document.getElementById("subjectGrid").addEventListener("click", e => {
     const btn = e.target.closest("[data-start-subject]");
-    if (btn) startExam(btn.dataset.startSubject);
+    if (btn && !btn.disabled) startExam(btn.dataset.startSubject);
   });
 
-  // Special modes
   document.getElementById("startMockBtn").addEventListener("click", () => startExam("Full Mock"));
   document.getElementById("startMistakeBtn").addEventListener("click", () => startExam("Mistake Bank"));
 
-  // Resume / Discard
   document.getElementById("resumeExamBtn").addEventListener("click", resumeSavedExam);
   document.getElementById("discardExamBtn").addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEYS.ACTIVE);
@@ -730,28 +362,24 @@ function bindEvents() {
     showToast("Saved exam discarded.");
   });
 
-  // Clear history
   document.getElementById("clearHistoryBtn").addEventListener("click", () => {
     if (!attemptHistory.length) return;
-    if (!confirm("Clear local attempt history on this device? (Saved Supabase results remain in your Student Dashboard.)")) return;
+    if (!confirm("Clear local attempt history on this device?")) return;
     attemptHistory = [];
     saveStorage(STORAGE_KEYS.HISTORY, attemptHistory);
     renderDashboard();
     showToast("Local attempt history cleared.");
   });
 
-  // Exam Controls
   document.getElementById("prevBtn").addEventListener("click", () => goToQuestion(examState.currentIndex - 1));
   document.getElementById("nextBtn").addEventListener("click", () => goToQuestion(examState.currentIndex + 1));
   document.getElementById("flagBtn").addEventListener("click", toggleFlag);
   document.getElementById("clearChoiceBtn").addEventListener("click", clearCurrentChoice);
   document.getElementById("submitExamBtn").addEventListener("click", () => finishExam(false));
 
-  // Pause & Resume
   document.getElementById("pauseBtn").addEventListener("click", pauseExam);
   document.getElementById("resumeFromPauseBtn").addEventListener("click", resumeFromPause);
 
-  // Mobile Nav
   document.getElementById("mobileNavBtn").addEventListener("click", () => {
     document.getElementById("navSidebar").classList.add("open");
   });
@@ -759,7 +387,6 @@ function bindEvents() {
     document.getElementById("navSidebar").classList.remove("open");
   });
 
-  // Nav filters
   document.querySelectorAll(".nav-filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".nav-filter-btn").forEach(b => b.classList.remove("active"));
@@ -769,7 +396,6 @@ function bindEvents() {
     });
   });
 
-  // In-Exam Tools
   document.getElementById("calcBtn").addEventListener("click", () => toggleModal("calcModal", true));
   document.getElementById("scratchpadBtn").addEventListener("click", () => {
     document.getElementById("scratchpadDrawer").classList.toggle("hidden");
@@ -796,7 +422,6 @@ function bindEvents() {
     toggleModal("refModal", true);
   });
 
-  // Reference Tabs
   document.querySelectorAll("[data-reftab]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-reftab]").forEach(b => b.classList.remove("active"));
@@ -805,7 +430,6 @@ function bindEvents() {
     });
   });
 
-  // Modal Close Buttons & Backdrop click
   document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => toggleModal(btn.dataset.close, false));
   });
@@ -815,7 +439,6 @@ function bindEvents() {
     });
   });
 
-  // Calculator
   document.getElementById("calcDegRadBtn").addEventListener("click", e => {
     calcDegMode = !calcDegMode;
     e.target.textContent = calcDegMode ? "DEG" : "RAD";
@@ -825,19 +448,63 @@ function bindEvents() {
     if (k) handleCalcKey(k);
   });
 
-  // Bank Manager
-  document.getElementById("openBankManagerBtn").addEventListener("click", () => {
-    renderBankCounts();
-    toggleModal("bankModal", true);
-  });
-  document.getElementById("addQuestionForm").addEventListener("submit", handleAddQuestion);
-  document.getElementById("exportBankBtn").addEventListener("click", exportQuestionBank);
-  document.getElementById("importBankInput").addEventListener("change", importQuestionBank);
-  document.getElementById("resetBankBtn").addEventListener("click", async () => {
-    await syncQuestionsFromSupabase(true);
-  });
+  // Bank Manager (Admin Only)
+  const openBankBtn = document.getElementById("openBankManagerBtn");
+  if (openBankBtn) {
+    openBankBtn.addEventListener("click", () => {
+      renderBankCounts();
+      toggleModal("bankModal", true);
+    });
+  }
+  const addForm = document.getElementById("addQuestionForm");
+  if (addForm) addForm.addEventListener("submit", handleAddQuestion);
+  const exportBtn = document.getElementById("exportBankBtn");
+  if (exportBtn) exportBtn.addEventListener("click", exportQuestionBank);
+  const importInput = document.getElementById("importBankInput");
+  if (importInput) importInput.addEventListener("change", importQuestionBank);
+  const resetBtn = document.getElementById("resetBankBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", async () => {
+      await syncQuestionsFromSupabase(true);
+    });
+  }
 
-  // Results Actions
+  const clearAllBtn = document.getElementById("clearAllBankBtn");
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener("click", async () => {
+      if (!questionBank.length) return;
+      if (!confirm("Remove ALL subjects and questions from the website database? You can upload one subject at a time afterward.")) return;
+      try {
+        await deleteAllQuestionsFromSupabase();
+        await syncQuestionsFromSupabase(false);
+        renderBankCounts();
+        showToast("🗑️ Cleared all subjects from database. Upload your next subject when ready.");
+      } catch (err) {
+        console.error("Clear all error:", err);
+        showToast(`❌ Could not clear: ${err.message}`);
+      }
+    });
+  }
+
+  const subjectDeleteRow = document.getElementById("subjectDeleteRow");
+  if (subjectDeleteRow) {
+    subjectDeleteRow.addEventListener("click", async e => {
+      const btn = e.target.closest("[data-delete-subject]");
+      if (!btn) return;
+      const subj = btn.dataset.deleteSubject;
+      if (!confirm(`Remove all ${subj} questions from the website database?`)) return;
+      try {
+        await deleteSubjectFromSupabase(subj);
+        await syncQuestionsFromSupabase(false);
+        renderBankCounts();
+        showToast(`🗑️ Removed ${subj} from database.`);
+      } catch (err) {
+        console.error("Delete subject error:", err);
+        showToast(`❌ Could not remove ${subj}: ${err.message}`);
+      }
+    });
+  }
+
   document.getElementById("copySummaryBtn").addEventListener("click", copyFormattedSummary);
   document.getElementById("printResultBtn").addEventListener("click", () => window.print());
   document.getElementById("backToDashBtn").addEventListener("click", () => {
@@ -855,7 +522,6 @@ function bindEvents() {
     renderReviewList();
   });
 
-  // Focus Monitor (Strict Exam Mode)
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && examState && !examState.submitted && !examState.paused && examState.mode === "strict") {
       examState.tabSwitches++;
@@ -865,7 +531,6 @@ function bindEvents() {
     }
   });
 
-  // Keyboard Shortcuts inside Exam View
   document.addEventListener("keydown", e => {
     if (!examState || examState.submitted || examState.paused) return;
     if (document.getElementById("examView").classList.contains("hidden")) return;
@@ -897,9 +562,17 @@ function renderDashboard() {
   }
 
   const activeMistakeIds = Object.keys(mistakeBank).filter(id => questionBank.some(q => q.id === id));
+  const activeSubjectsCount = Object.keys(SUBJECT_META).filter(s =>
+    questionBank.some(q => q.subject === s)
+  ).length;
+
   document.getElementById("mistakeCountBadge").textContent = activeMistakeIds.length;
   document.getElementById("startMistakeBtn").disabled = activeMistakeIds.length === 0;
-  document.getElementById("totalBankSummary").textContent = `${questionBank.length} Total Questions Ready`;
+  document.getElementById("startMockBtn").disabled = activeSubjectsCount < 2;
+
+  document.getElementById("totalBankSummary").textContent = isSyncingBank
+    ? "Loading Admin questions..."
+    : `${questionBank.length} Admin Questions Ready`;
 
   const grid = document.getElementById("subjectGrid");
   grid.innerHTML = Object.entries(SUBJECT_META).map(([subj, meta]) => {
@@ -910,6 +583,7 @@ function renderDashboard() {
     const avg = attempts.length
       ? Math.round(attempts.reduce((s, a) => s + a.percent, 0) / attempts.length) + "%"
       : "—";
+    const examCount = Math.min(50, qs.length);
 
     return `
       <div class="subject-card" style="--accent:${meta.color}">
@@ -925,7 +599,9 @@ function renderDashboard() {
           <div><span>Personal Best</span><strong>${best}</strong></div>
           <div><span>Avg Accuracy</span><strong>${avg}</strong></div>
         </div>
-        <button class="btn btn-primary" data-start-subject="${subj}">Start ${subj}</button>
+        <button class="btn btn-primary" data-start-subject="${subj}" ${qs.length === 0 ? "disabled" : ""}>
+          ${qs.length === 0 ? "No Questions Uploaded Yet" : `Start ${subj} (${examCount} Qs)`}
+        </button>
       </div>
     `;
   }).join("");
@@ -970,36 +646,38 @@ function renderDashboard() {
 function startExam(source, customQuestions = null) {
   const diffFilter = document.getElementById("cfgDifficulty").value;
   const yearFilter = document.getElementById("cfgYear").value;
-  const countFilter = document.getElementById("cfgCount").value;
   const shuffleQ = document.getElementById("cfgShuffleQ").checked;
   const shuffleOpt = document.getElementById("cfgShuffleOpt").checked;
+  const MAX_EXAM_QUESTIONS = 50;
 
   let pool = [];
   if (customQuestions) {
     pool = cloneData(customQuestions);
   } else if (source === "Full Mock") {
-    const subjects = Object.keys(SUBJECT_META);
-    const targetTotal = countFilter === "all" ? questionBank.length : Number(countFilter);
-    const perSubj = Math.max(1, Math.ceil(targetTotal / subjects.length));
-    subjects.forEach(s => {
+    const activeSubjects = Object.keys(SUBJECT_META).filter(s =>
+      questionBank.some(q => q.subject === s)
+    );
+    const perSubj = Math.max(1, Math.ceil(MAX_EXAM_QUESTIONS / Math.max(1, activeSubjects.length)));
+    activeSubjects.forEach(s => {
       let subPool = filterPool(questionBank.filter(q => q.subject === s), diffFilter, yearFilter);
       if (shuffleQ) subPool = shuffleArray(subPool);
       pool.push(...subPool.slice(0, perSubj));
     });
     if (shuffleQ) pool = shuffleArray(pool);
-    if (countFilter !== "all") pool = pool.slice(0, targetTotal);
+    pool = pool.slice(0, MAX_EXAM_QUESTIONS);
   } else if (source === "Mistake Bank") {
     const ids = Object.keys(mistakeBank);
     pool = questionBank.filter(q => ids.includes(q.id));
     if (shuffleQ) pool = shuffleArray(pool);
+    pool = pool.slice(0, MAX_EXAM_QUESTIONS);
   } else {
     pool = filterPool(questionBank.filter(q => q.subject === source), diffFilter, yearFilter);
     if (shuffleQ) pool = shuffleArray(pool);
-    if (countFilter !== "all") pool = pool.slice(0, Number(countFilter));
+    pool = pool.slice(0, MAX_EXAM_QUESTIONS);
   }
 
   if (!pool.length) {
-    showToast("No questions match your current filters. Try widening Year or Difficulty.");
+    showToast("No Admin-uploaded questions match your current filters.");
     return;
   }
 
@@ -1017,7 +695,7 @@ function startExam(source, customQuestions = null) {
   let mins = 0;
   if (selectedMode !== "flash") {
     const timerVal = document.getElementById("cfgTimer").value;
-    mins = timerVal === "custom" ? Math.max(1, Number(document.getElementById("cfgCustomTimer").value) || 15) : Number(timerVal);
+    mins = timerVal === "custom" ? Math.max(1, Number(document.getElementById("cfgCustomTimer").value) || 60) : Number(timerVal);
   }
 
   const activeName =
@@ -1348,7 +1026,6 @@ async function finishExam(autoSubmitted = false) {
     submitBtn.textContent = "Submitting...";
   }
 
-  // Send raw answers to Supabase for secure server-side grading if available
   let serverResult = null;
   const gradedMap = {};
 
@@ -1715,12 +1392,22 @@ function renderReferenceSheet(subject) {
 
 function renderBankCounts() {
   const countsEl = document.getElementById("bankCountsRow");
-  const totalBadge = `<span class="badge badge-primary">Total: ${questionBank.length}</span>`;
+  if (!countsEl) return;
+  const totalBadge = `<span class="badge badge-primary">Total Admin Qs: ${questionBank.length}</span>`;
   const subjBadges = Object.keys(SUBJECT_META).map(s => {
     const count = questionBank.filter(q => q.subject === s).length;
     return `<span class="pill">${s}: ${count}</span>`;
   }).join("");
   countsEl.innerHTML = totalBadge + subjBadges;
+
+  const delRow = document.getElementById("subjectDeleteRow");
+  if (delRow) {
+    delRow.innerHTML = Object.keys(SUBJECT_META).map(s => {
+      const count = questionBank.filter(q => q.subject === s).length;
+      if (!count) return "";
+      return `<button type="button" class="btn btn-outline btn-sm" data-delete-subject="${s}">🗑️ Remove ${s} (${count})</button>`;
+    }).join("");
+  }
 }
 
 async function handleAddQuestion(e) {
@@ -1748,14 +1435,13 @@ async function handleAddQuestion(e) {
   try {
     const saved = await saveQuestionsToSupabase([newQ]);
     questionBank.push(saved[0]);
-    saveStorage(STORAGE_KEYS.BANK, questionBank);
     e.target.reset();
     renderBankCounts();
     renderDashboard();
     showToast(`✅ Saved to database! All phones & desktops updated (${questionBank.length} total).`);
   } catch (err) {
     console.error("Save question error:", err);
-    showToast("❌ Could not save to database. Make sure you are signed in as Admin.");
+    showToast(`❌ Could not save: ${err.message || "Make sure you are signed in as Admin."}`);
   }
 }
 
@@ -1778,16 +1464,16 @@ function importQuestionBank(e) {
     try {
       const imported = JSON.parse(reader.result);
       if (!Array.isArray(imported) || !imported.length || !imported[0].question) {
-        throw new Error("Invalid format");
+        throw new Error("File must be a JSON array of questions.");
       }
       await saveQuestionsToSupabase(imported);
       await syncQuestionsFromSupabase(false);
       renderBankCounts();
       renderDashboard();
-      showToast(`✅ Saved ${imported.length} questions to database! Visible on all phones.`);
+      showToast(`✅ Saved ${imported.length} Admin questions to database!`);
     } catch (err) {
       console.error("Import error:", err);
-      showToast("❌ Import failed. Check JSON format or Admin sign-in.");
+      showToast(`❌ Import failed: ${err.message || "Check JSON format or Admin login"}`);
     }
     e.target.value = "";
   };
@@ -1806,7 +1492,8 @@ function showView(viewId) {
 }
 
 function toggleModal(id, show) {
-  document.getElementById(id).classList.toggle("hidden", !show);
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("hidden", !show);
 }
 
 function saveActiveSession() {
@@ -1855,5 +1542,5 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+  toastTimer = setTimeout(() => t.classList.add("hidden"), 3500);
 }

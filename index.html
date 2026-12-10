@@ -151,7 +151,7 @@
           <div>
             <span class="pill pill-purple">Combined Simulation</span>
             <h3>🎯 Full Mock Exam</h3>
-            <p>Mixed questions drawn evenly across Biology, Mathematics, Physics, and Chemistry.</p>
+            <p>Mixed questions drawn evenly across uploaded subjects.</p>
           </div>
           <button class="btn btn-primary" id="startMockBtn">Start Full Mock</button>
         </div>
@@ -169,7 +169,7 @@
       <!-- 4 Subject Cards -->
       <div class="section-head">
         <h3>Choose a Subject (50 Questions Each)</h3>
-        <span class="muted" id="totalBankSummary">Loading Questions...</span>
+        <span class="muted" id="totalBankSummary">Loading Admin questions...</span>
       </div>
       <div id="subjectGrid" class="subject-grid"></div>
 
@@ -449,7 +449,10 @@
           <input type="file" id="importBankInput" accept=".json" hidden />
         </label>
         <button class="btn btn-outline btn-sm" id="resetBankBtn">🔄 Sync from Database</button>
+        <button class="btn btn-danger btn-sm" id="clearAllBankBtn">🗑️ Clear All Subjects</button>
       </div>
+
+      <div id="subjectDeleteRow" class="bank-counts-row" style="margin-bottom: 12px;"></div>
 
       <form id="addQuestionForm" class="bank-form">
         <h4>Add New Question</h4>
