@@ -57,7 +57,7 @@ const REFERENCE_DATA = {
   ]
 };
 
-/* ==================== DEFAULT 48 ENTRANCE QUESTIONS ==================== */
+/* ==================== DEFAULT 48 ENTRANCE QUESTIONS (FALLBACK) ==================== */
 const DEFAULT_QUESTIONS = [
   // ---------- BIOLOGY (12) ----------
   {
@@ -487,13 +487,116 @@ let calcExpr = "";
 let calcLastAns = 0;
 let calcDegMode = true;
 
+/* ==================== SUPABASE QUESTION SYNC ==================== */
+function rowToQuestion(row) {
+  return {
+    id: String(row.id),
+    subject: row.subject || "Biology",
+    source: row.source || "New Curriculum",
+    year: Number(row.year) || 2018,
+    topic: row.topic || "General",
+    difficulty: row.difficulty || "Medium",
+    question: row.question || "",
+    options: [
+      row.option_a || "",
+      row.option_b || "",
+      row.option_c || "",
+      row.option_d || ""
+    ],
+    answer: Number(row.answer_index) || 0,
+    explanation: row.explanation || "",
+    reference: row.reference || ""
+  };
+}
+
+function questionToRow(q) {
+  const letters = ["A", "B", "C", "D"];
+  const idx = Number(q.answer ?? q.answer_index ?? 0);
+  const opts = Array.isArray(q.options)
+    ? q.options
+    : [q.option_a || "", q.option_b || "", q.option_c || "", q.option_d || ""];
+  const subjPrefix = (q.subject || "q").toLowerCase().slice(0, 4);
+
+  return {
+    id: String(q.id || `${subjPrefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`),
+    subject: q.subject || "Biology",
+    source: q.source || "New Curriculum",
+    year: Number(q.year) || 2018,
+    topic: q.topic || "General",
+    difficulty: q.difficulty || "Medium",
+    question: q.question || "",
+    option_a: opts[0] || "",
+    option_b: opts[1] || "",
+    option_c: opts[2] || "",
+    option_d: opts[3] || "",
+    answer_index: idx,
+    answer_letter: letters[idx] || "A",
+    answer_text: opts[idx] || "",
+    explanation: q.explanation || "",
+    reference: q.reference || ""
+  };
+}
+
+async function syncQuestionsFromSupabase(showNotify = false) {
+  if (!window.sb) return;
+  try {
+    let allRows = [];
+    let from = 0;
+    const batchSize = 1000;
+
+    while (true) {
+      const { data, error } = await window.sb
+        .from("question")
+        .select("*")
+        .order("id", { ascending: true })
+        .range(from, from + batchSize - 1);
+
+      if (error) {
+        console.error("Supabase question fetch error:", error.message);
+        if (showNotify) showToast("⚠️ Could not load questions from database.");
+        return;
+      }
+      if (!data || data.length === 0) break;
+
+      allRows = allRows.concat(data.map(rowToQuestion));
+      if (data.length < batchSize) break;
+      from += batchSize;
+    }
+
+    if (allRows.length > 0) {
+      questionBank = allRows;
+      saveStorage(STORAGE_KEYS.BANK, questionBank);
+      renderDashboard();
+      if (!document.getElementById("bankModal").classList.contains("hidden")) {
+        renderBankCounts();
+      }
+      if (showNotify) {
+        showToast(`✅ Synced ${questionBank.length} questions from database!`);
+      }
+    }
+  } catch (err) {
+    console.error("Failed to sync questions:", err);
+  }
+}
+
+async function saveQuestionsToSupabase(questionsArray) {
+  if (!window.sb) throw new Error("Supabase not connected");
+  const rows = questionsArray.map(questionToRow);
+  const { error } = await window.sb
+    .from("question")
+    .upsert(rows, { onConflict: "id" });
+  if (error) throw error;
+  return rows.map(rowToQuestion);
+}
+
 /* ==================== INITIALIZATION ==================== */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   loadStorage();
   applyPrefs();
   bindEvents();
   renderDashboard();
   renderReferenceSheet("Physics");
+  await syncQuestionsFromSupabase(false);
 });
 
 function loadStorage() {
@@ -730,13 +833,8 @@ function bindEvents() {
   document.getElementById("addQuestionForm").addEventListener("submit", handleAddQuestion);
   document.getElementById("exportBankBtn").addEventListener("click", exportQuestionBank);
   document.getElementById("importBankInput").addEventListener("change", importQuestionBank);
-  document.getElementById("resetBankBtn").addEventListener("click", () => {
-    if (!confirm("Reset question bank to the 48 built-in entrance questions?")) return;
-    questionBank = cloneData(DEFAULT_QUESTIONS);
-    saveStorage(STORAGE_KEYS.BANK, questionBank);
-    renderBankCounts();
-    renderDashboard();
-    showToast("Question bank reset to 48 default questions.");
+  document.getElementById("resetBankBtn").addEventListener("click", async () => {
+    await syncQuestionsFromSupabase(true);
   });
 
   // Results Actions
@@ -1250,11 +1348,11 @@ async function finishExam(autoSubmitted = false) {
     submitBtn.textContent = "Submitting...";
   }
 
-  // Send raw answers to Supabase for secure server-side grading (non-flash modes)
+  // Send raw answers to Supabase for secure server-side grading if available
   let serverResult = null;
   const gradedMap = {};
 
-  if (examState.mode !== "flash" && window.ExamBackend) {
+  if (examState.mode !== "flash" && window.ExamBackend && typeof window.ExamBackend.submitToServer === "function") {
     try {
       const dbSubject = examState.title === "Full Mock" ? "Full Mock Exam" : examState.title;
       const answersPayload = examState.questions.map((q, idx) => {
@@ -1278,7 +1376,6 @@ async function finishExam(autoSubmitted = false) {
       }
     } catch (err) {
       console.error("Supabase submission failed:", err);
-      showToast("⚠️ Could not save to server. Check Supabase connection.");
     }
   }
 
@@ -1318,7 +1415,6 @@ async function finishExam(autoSubmitted = false) {
 
   saveStorage(STORAGE_KEYS.MISTAKES, mistakeBank);
 
-  // Trust the server's verified score values whenever server grading succeeded
   const total = serverResult ? Number(serverResult.total_questions) : examState.questions.length;
   if (serverResult) {
     correct = Number(serverResult.correct_answers);
@@ -1627,11 +1723,13 @@ function renderBankCounts() {
   countsEl.innerHTML = totalBadge + subjBadges;
 }
 
-function handleAddQuestion(e) {
+async function handleAddQuestion(e) {
   e.preventDefault();
+  const subj = document.getElementById("nqSubject").value;
   const newQ = {
-    id: `custom-${Date.now()}`,
-    subject: document.getElementById("nqSubject").value,
+    id: `${subj.toLowerCase().slice(0, 4)}-${Date.now()}`,
+    subject: subj,
+    source: "New Curriculum",
     topic: document.getElementById("nqTopic").value.trim(),
     difficulty: document.getElementById("nqDifficulty").value,
     year: Number(document.getElementById("nqYear").value),
@@ -1647,12 +1745,18 @@ function handleAddQuestion(e) {
     reference: document.getElementById("nqRef").value.trim()
   };
 
-  questionBank.push(newQ);
-  saveStorage(STORAGE_KEYS.BANK, questionBank);
-  e.target.reset();
-  renderBankCounts();
-  renderDashboard();
-  showToast(`✅ Added question to ${newQ.subject}! Total: ${questionBank.length}`);
+  try {
+    const saved = await saveQuestionsToSupabase([newQ]);
+    questionBank.push(saved[0]);
+    saveStorage(STORAGE_KEYS.BANK, questionBank);
+    e.target.reset();
+    renderBankCounts();
+    renderDashboard();
+    showToast(`✅ Saved to database! All phones & desktops updated (${questionBank.length} total).`);
+  } catch (err) {
+    console.error("Save question error:", err);
+    showToast("❌ Could not save to database. Make sure you are signed in as Admin.");
+  }
 }
 
 function exportQuestionBank() {
@@ -1670,19 +1774,20 @@ function importQuestionBank(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const imported = JSON.parse(reader.result);
-      if (!Array.isArray(imported) || !imported.length || !imported[0].question || !Array.isArray(imported[0].options)) {
+      if (!Array.isArray(imported) || !imported.length || !imported[0].question) {
         throw new Error("Invalid format");
       }
-      questionBank = imported;
-      saveStorage(STORAGE_KEYS.BANK, questionBank);
+      await saveQuestionsToSupabase(imported);
+      await syncQuestionsFromSupabase(false);
       renderBankCounts();
       renderDashboard();
-      showToast(`✅ Imported ${imported.length} questions!`);
-    } catch {
-      showToast("❌ Invalid JSON file format.");
+      showToast(`✅ Saved ${imported.length} questions to database! Visible on all phones.`);
+    } catch (err) {
+      console.error("Import error:", err);
+      showToast("❌ Import failed. Check JSON format or Admin sign-in.");
     }
     e.target.value = "";
   };

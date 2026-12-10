@@ -46,7 +46,7 @@
       <div id="resumeBanner" class="resume-banner hidden">
         <div class="resume-info">
           <strong>⏸ Unfinished Exam Detected</strong>
-          <span id="resumeDetails">Biology • 4/12 answered • 12:30 remaining</span>
+          <span id="resumeDetails">Biology • 4/50 answered • 12:30 remaining</span>
         </div>
         <div class="resume-actions">
           <button class="btn btn-primary btn-sm" id="resumeExamBtn">Resume Exam</button>
@@ -59,7 +59,7 @@
         <div class="hero-header">
           <div>
             <h2>Entrance Exam Practice Portal</h2>
-            <p class="muted">Timed simulations, instant analytics, scientific tools, and mistake tracking across 4 core subjects.</p>
+            <p class="muted">Timed 50-question simulations, instant analytics, scientific tools, and mistake tracking across 4 core subjects.</p>
           </div>
           <div class="student-input-wrap">
             <label for="studentNameInput">Student Name</label>
@@ -92,17 +92,10 @@
           </button>
         </div>
 
-        <!-- Filters & Configuration -->
+        <!-- Fixed 50 Questions per Subject + Filters -->
+        <input type="hidden" id="cfgCount" value="50" />
+
         <div class="config-grid">
-          <div class="field">
-            <label for="cfgCount">Questions</label>
-            <select id="cfgCount">
-              <option value="5">5 Questions</option>
-              <option value="10" selected>10 Questions</option>
-              <option value="20">20 Questions</option>
-              <option value="all">All Matching</option>
-            </select>
-          </div>
           <div class="field">
             <label for="cfgDifficulty">Difficulty</label>
             <select id="cfgDifficulty">
@@ -125,18 +118,18 @@
           <div class="field">
             <label for="cfgTimer">Timer (Minutes)</label>
             <select id="cfgTimer">
-              <option value="5">5 min</option>
-              <option value="10">10 min</option>
-              <option value="15" selected>15 min</option>
+              <option value="15">15 min</option>
               <option value="30">30 min</option>
-              <option value="60">60 min</option>
+              <option value="45">45 min</option>
+              <option value="60" selected>60 min</option>
+              <option value="90">90 min</option>
               <option value="0">Untimed</option>
               <option value="custom">Custom...</option>
             </select>
           </div>
           <div class="field hidden" id="customTimerWrap">
             <label for="cfgCustomTimer">Custom Mins</label>
-            <input type="number" id="cfgCustomTimer" min="1" max="240" value="25" />
+            <input type="number" id="cfgCustomTimer" min="1" max="240" value="50" />
           </div>
         </div>
 
@@ -175,8 +168,8 @@
 
       <!-- 4 Subject Cards -->
       <div class="section-head">
-        <h3>Choose a Subject</h3>
-        <span class="muted" id="totalBankSummary">48 Total Questions Ready</span>
+        <h3>Choose a Subject (50 Questions Each)</h3>
+        <span class="muted" id="totalBankSummary">Loading Questions...</span>
       </div>
       <div id="subjectGrid" class="subject-grid"></div>
 
@@ -199,12 +192,12 @@
           <div class="exam-meta">
             <span class="badge badge-primary" id="examSubjectBadge">Biology</span>
             <span class="badge badge-neutral" id="examModeBadge">Strict Exam</span>
-            <span class="exam-progress-text" id="examProgressText">Q 1 / 10</span>
+            <span class="exam-progress-text" id="examProgressText">Q 1 / 50</span>
           </div>
 
           <div class="exam-timer-box" id="timerBox">
             <span class="timer-icon">⏱</span>
-            <span id="timerDisplay">15:00</span>
+            <span id="timerDisplay">60:00</span>
           </div>
 
           <div class="exam-tool-btns">
@@ -439,7 +432,7 @@
     </div>
   </div>
 
-  <!-- Question Bank Manager Modal -->
+  <!-- Question Bank Manager Modal (Admin Only) -->
   <div id="bankModal" class="modal-backdrop hidden">
     <div class="modal-box modal-lg">
       <div class="modal-header">
@@ -455,7 +448,7 @@
           ⬆ Import JSON
           <input type="file" id="importBankInput" accept=".json" hidden />
         </label>
-        <button class="btn btn-danger btn-sm" id="resetBankBtn">↺ Reset to Default 48</button>
+        <button class="btn btn-outline btn-sm" id="resetBankBtn">🔄 Sync from Database</button>
       </div>
 
       <form id="addQuestionForm" class="bank-form">
@@ -517,9 +510,14 @@
         }
 
         const profile = await window.ExamAuth.getCurrentProfile();
+        const isAdmin = !!(profile && profile.role === "admin");
         const manageBtn = document.getElementById("openBankManagerBtn");
-        if (manageBtn) {
-          manageBtn.style.display = (profile && profile.role === "admin") ? "" : "none";
+        const bankModal = document.getElementById("bankModal");
+        if (isAdmin) {
+          if (manageBtn) manageBtn.style.display = "";
+        } else {
+          if (manageBtn) manageBtn.remove();
+          if (bankModal) bankModal.remove();
         }
 
         const logoutBtn = document.getElementById("logoutBtn");
@@ -538,7 +536,6 @@
     })();
   </script>
   <script src="./exam-backend.js"></script>
-
   <script src="script.js"></script>
 </body>
 </html>
