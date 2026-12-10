@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration — ExamPrep Pro</title>
+  <link rel="stylesheet" href="./backend-ui.css" />
+</head>
+<body class="ep-page">
+  <div class="ep-auth-wrapper">
+    <div class="ep-auth-card">
+      <div class="ep-brand">ExamPrep Pro</div>
+      <p class="ep-subtitle">Create your student account to save and track your exam scores.</p>
+
+      <div id="alertBox" class="ep-alert"></div>
+
+      <form id="registerForm">
+        <div class="ep-field">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g., Abebe Kebede" required />
+        </div>
+
+        <div class="ep-field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="student@example.com" required />
+        </div>
+
+        <div class="ep-field">
+          <label for="password">Password (min. 6 characters)</label>
+          <input type="password" id="password" minlength="6" placeholder="Create a strong password" required />
+        </div>
+
+        <div class="ep-field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" minlength="6" placeholder="Repeat password" required />
+        </div>
+
+        <button type="submit" id="submitBtn" class="ep-btn ep-btn-primary ep-btn-full">
+          Create Account
+        </button>
+      </form>
+
+      <div class="ep-links">
+        <span>Already registered?</span>
+        <a href="./login.html">Sign in here</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const alertBox = document.getElementById("alertBox");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showAlert(msg, type) {
+      alertBox.textContent = msg;
+      alertBox.className = `ep-alert show ${type}`;
+    }
+
+    // Redirect if already logged in
+    window.ExamAuth.getSession().then((session) => {
+      if (session) window.location.href = "./dashboard.html";
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.className = "ep-alert";
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        return showAlert("Passwords do not match.", "error");
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating account...";
+
+      const { data, error } = await window.sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName }
+        }
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Create Account";
+
+      if (error) {
+        return showAlert(error.message, "error");
+      }
+
+      if (data.session) {
+        window.location.href = "./dashboard.html";
+      } else {
+        showAlert(
+          "Account created! Please check your email inbox to confirm your address before logging in.",
+          "success"
+        );
+      }
+    });
+  </script>
+</body>
+</html>

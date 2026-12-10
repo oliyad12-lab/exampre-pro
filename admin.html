@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — ExamPrep Pro</title>
+  <link rel="stylesheet" href="./backend-ui.css" />
+</head>
+<body class="ep-page">
+  <nav class="ep-nav">
+    <div>
+      <strong style="font-size: 1.15rem; color: #0b6bcb;">ExamPrep Pro — Admin</strong>
+      <span class="ep-badge ep-badge-admin" style="margin-left: 10px;">Authorized Admin</span>
+    </div>
+    <div class="ep-nav-actions">
+      <a href="./index.html" class="ep-btn ep-btn-outline">Exam Site</a>
+      <a href="./dashboard.html" class="ep-btn ep-btn-outline">My Dashboard</a>
+      <button id="logoutBtn" class="ep-btn ep-btn-danger">Logout</button>
+    </div>
+  </nav>
+
+  <main class="ep-container">
+    <!-- Overview Cards -->
+    <div class="ep-grid-4">
+      <div class="ep-card">
+        <div class="ep-stat-label">Registered Students</div>
+        <div id="statStudents" class="ep-stat-value">0</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-stat-label">Submitted Exams</div>
+        <div id="statAttempts" class="ep-stat-value">0</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-stat-label">Overall Average</div>
+        <div id="statAvg" class="ep-stat-value">0%</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-stat-label">Pass Rate (>= 50%)</div>
+        <div id="statPassRate" class="ep-stat-value">0%</div>
+      </div>
+    </div>
+
+    <!-- All Submitted Results -->
+    <div class="ep-card">
+      <div class="ep-section-header">
+        <h2>All Submitted Exam Results</h2>
+        <button id="exportCsvBtn" class="ep-btn ep-btn-primary">Export Filtered Results (CSV)</button>
+      </div>
+
+      <div class="ep-filters">
+        <input type="text" id="resultSearch" placeholder="Search by student name or email..." />
+        <select id="subjectFilter">
+          <option value="ALL">All Subjects</option>
+          <option value="Biology">Biology</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Full Mock Exam">Full Mock Exam</option>
+        </select>
+      </div>
+
+      <div class="ep-table-wrap">
+        <table class="ep-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Email</th>
+              <th>Subject</th>
+              <th>Correct / Total</th>
+              <th>Percentage</th>
+              <th>Time Taken</th>
+              <th>Submitted Date</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr><td colspan="7">Loading results...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Registered Students -->
+    <div class="ep-card">
+      <div class="ep-section-header">
+        <h2>Registered Students</h2>
+      </div>
+
+      <div class="ep-filters">
+        <input type="text" id="studentSearch" placeholder="Search students by name, email, or school..." />
+      </div>
+
+      <div class="ep-table-wrap">
+        <table class="ep-table">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>School / Grade</th>
+              <th>Exams Taken</th>
+              <th>Average</th>
+              <th>Joined</th>
+              <th>History</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody">
+            <tr><td colspan="7">Loading students...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Student Exam History Modal -->
+  <div id="historyModal" class="ep-modal-backdrop">
+    <div class="ep-modal">
+      <div class="ep-section-header">
+        <h3 id="modalTitle">Student Exam History</h3>
+        <button id="closeModalBtn" class="ep-btn ep-btn-outline">Close</button>
+      </div>
+      <div class="ep-table-wrap">
+        <table class="ep-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Score</th>
+              <th>Percentage</th>
+              <th>Time Taken</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="modalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    let allProfiles = [];
+    let allAttempts = [];
+    let filteredAttempts = [];
+
+    document.getElementById("logoutBtn").addEventListener("click", () => window.ExamAuth.logout());
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("historyModal").classList.remove("open");
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function scoreBadge(pct) {
+      const n = Number(pct);
+      const cls = n >= 75 ? "ep-badge-pass" : n >= 50 ? "ep-badge-mid" : "ep-badge-low";
+      return `<span class="ep-badge ${cls}">${n.toFixed(1)}%</span>`;
+    }
+
+    function renderResults() {
+      const q = document.getElementById("resultSearch").value.trim().toLowerCase();
+      const subj = document.getElementById("subjectFilter").value;
+
+      filteredAttempts = allAttempts.filter((row) => {
+        const name = (row.profiles?.full_name || "").toLowerCase();
+        const email = (row.profiles?.email || "").toLowerCase();
+        const matchesSearch = !q || name.includes(q) || email.includes(q);
+        const matchesSubject = subj === "ALL" || row.subject.toLowerCase() === subj.toLowerCase();
+        return matchesSearch && matchesSubject;
+      });
+
+      const tbody = document.getElementById("resultsBody");
+      if (!filteredAttempts.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">No matching results found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredAttempts.map((a) => `
+        <tr>
+          <td><strong>${escapeHtml(a.profiles?.full_name || "Unknown")}</strong></td>
+          <td>${escapeHtml(a.profiles?.email || "")}</td>
+          <td>${escapeHtml(a.subject)}</td>
+          <td>${a.correct_answers} / ${a.total_questions}</td>
+          <td>${scoreBadge(a.percentage)}</td>
+          <td>${window.ExamAuth.formatDuration(a.time_taken_seconds)}</td>
+          <td>${window.ExamAuth.formatDate(a.submitted_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function openStudentHistory(studentId) {
+      const student = allProfiles.find((p) => p.id === studentId);
+      const attempts = allAttempts.filter((a) => a.student_id === studentId);
+
+      document.getElementById("modalTitle").textContent =
+        `${student?.full_name || "Student"} — Exam History (${attempts.length})`;
+
+      const body = document.getElementById("modalBody");
+      if (!attempts.length) {
+        body.innerHTML = `<tr><td colspan="5" style="color:#64748b;">This student has not submitted any exams yet.</td></tr>`;
+      } else {
+        body.innerHTML = attempts.map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.subject)}</strong></td>
+            <td>${a.correct_answers} / ${a.total_questions}</td>
+            <td>${scoreBadge(a.percentage)}</td>
+            <td>${window.ExamAuth.formatDuration(a.time_taken_seconds)}</td>
+            <td>${window.ExamAuth.formatDate(a.submitted_at)}</td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("historyModal").classList.add("open");
+    }
+    window.openStudentHistory = openStudentHistory;
+
+    function renderStudents() {
+      const q = document.getElementById("studentSearch").value.trim().toLowerCase();
+      const students = allProfiles.filter((p) => {
+        const hay = `${p.full_name} ${p.email} ${p.school || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      const tbody = document.getElementById("studentsBody");
+      if (!students.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">No students found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = students.map((s) => {
+        const stuAttempts = allAttempts.filter((a) => a.student_id === s.id);
+        const avg = stuAttempts.length
+          ? (stuAttempts.reduce((sum, x) => sum + Number(x.percentage), 0) / stuAttempts.length).toFixed(1) + "%"
+          : "—";
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(s.full_name)}</strong>
+              ${s.role === "admin" ? '<span class="ep-badge ep-badge-admin" style="margin-left:6px;">Admin</span>' : ""}
+            </td>
+            <td>${escapeHtml(s.email)}</td>
+            <td>${escapeHtml(s.school || "—")} (${escapeHtml(s.grade || "—")})</td>
+            <td>${stuAttempts.length}</td>
+            <td>${avg}</td>
+            <td>${window.ExamAuth.formatDate(s.created_at)}</td>
+            <td>
+              <button class="ep-btn ep-btn-outline" style="padding:6px 10px; font-size:0.82rem;" onclick="openStudentHistory('${s.id}')">
+                View History
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportCsv() {
+      if (!filteredAttempts.length) {
+        alert("No results to export.");
+        return;
+      }
+
+      const headers = [
+        "Student Name",
+        "Email",
+        "Subject",
+        "Correct Answers",
+        "Total Questions",
+        "Percentage (%)",
+        "Time Taken (Seconds)",
+        "Submitted Date"
+      ];
+
+      const csvEscape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+      const lines = [
+        headers.map(csvEscape).join(","),
+        ...filteredAttempts.map((a) => [
+          a.profiles?.full_name || "",
+          a.profiles?.email || "",
+          a.subject,
+          a.correct_answers,
+          a.total_questions,
+          Number(a.percentage).toFixed(2),
+          a.time_taken_seconds,
+          a.submitted_at
+        ].map(csvEscape).join(","))
+      ];
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `examprep-results-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("resultSearch").addEventListener("input", renderResults);
+    document.getElementById("subjectFilter").addEventListener("change", renderResults);
+    document.getElementById("studentSearch").addEventListener("input", renderStudents);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+    async function init() {
+      const admin = await window.ExamAuth.requireAdmin();
+      if (!admin) return;
+
+      const [profilesRes, attemptsRes] = await Promise.all([
+        window.sb.from("profiles").select("*").order("created_at", { ascending: false }),
+        window.sb
+          .from("exam_attempts")
+          .select("*, profiles(full_name, email)")
+          .order("submitted_at", { ascending: false })
+      ]);
+
+      if (profilesRes.error || attemptsRes.error) {
+        alert("Failed to load admin data: " + (profilesRes.error?.message || attemptsRes.error?.message));
+        return;
+      }
+
+      allProfiles = profilesRes.data || [];
+      allAttempts = attemptsRes.data || [];
+
+      const studentCount = allProfiles.filter((p) => p.role === "student").length;
+      document.getElementById("statStudents").textContent = studentCount;
+      document.getElementById("statAttempts").textContent = allAttempts.length;
+
+      if (allAttempts.length) {
+        const avg = allAttempts.reduce((sum, x) => sum + Number(x.percentage), 0) / allAttempts.length;
+        const passed = allAttempts.filter((x) => Number(x.percentage) >= 50).length;
+        document.getElementById("statAvg").textContent = `${avg.toFixed(1)}%`;
+        document.getElementById("statPassRate").textContent = `${((passed / allAttempts.length) * 100).toFixed(1)}%`;
+      }
+
+      renderResults();
+      renderStudents();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — ExamPrep Pro</title>
+  <link rel="stylesheet" href="./backend-ui.css" />
+</head>
+<body class="ep-page">
+  <div class="ep-auth-wrapper">
+    <div class="ep-auth-card">
+      <div class="ep-brand">ExamPrep Pro</div>
+      <p class="ep-subtitle">Sign in to access your entrance exam simulator and results.</p>
+
+      <div id="alertBox" class="ep-alert"></div>
+
+      <form id="loginForm">
+        <div class="ep-field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="student@example.com" required />
+        </div>
+
+        <div class="ep-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" id="submitBtn" class="ep-btn ep-btn-primary ep-btn-full">
+          Sign In
+        </button>
+      </form>
+
+      <div class="ep-links">
+        <a href="./reset-password.html">Forgot password?</a>
+        <a href="./register.html">Create student account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    const alertBox = document.getElementById("alertBox");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showAlert(msg, type) {
+      alertBox.textContent = msg;
+      alertBox.className = `ep-alert show ${type}`;
+    }
+
+    async function redirectByRole() {
+      const profile = await window.ExamAuth.getCurrentProfile();
+      if (!profile) return;
+      window.location.href = profile.role === "admin" ? "./admin.html" : "./dashboard.html";
+    }
+
+    redirectByRole();
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.className = "ep-alert";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+
+      const { error } = await window.sb.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+        return showAlert(error.message, "error");
+      }
+
+      await redirectByRole();
+    });
+  </script>
+</body>
+</html>

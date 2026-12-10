@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — ExamPrep Pro</title>
+  <link rel="stylesheet" href="./backend-ui.css" />
+</head>
+<body class="ep-page">
+  <nav class="ep-nav">
+    <div>
+      <strong style="font-size: 1.15rem; color: #0b6bcb;">ExamPrep Pro</strong>
+      <span id="welcomeName" style="margin-left: 12px; color: #64748b; font-size: 0.9rem;"></span>
+    </div>
+    <div class="ep-nav-actions">
+      <a href="./index.html" class="ep-btn ep-btn-primary">Take an Exam</a>
+      <a href="./admin.html" id="adminLink" class="ep-btn ep-btn-outline" style="display: none;">Admin Dashboard</a>
+      <button id="logoutBtn" class="ep-btn ep-btn-danger">Logout</button>
+    </div>
+  </nav>
+
+  <main class="ep-container">
+    <!-- Personal Stats -->
+    <div class="ep-grid-4">
+      <div class="ep-card">
+        <div class="ep-stat-label">Exams Taken</div>
+        <div id="statTotal" class="ep-stat-value">0</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-stat-label">Average Score</div>
+        <div id="statAvg" class="ep-stat-value">0%</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-stat-label">Best Score</div>
+        <div id="statBest" class="ep-stat-value">0%</div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-stat-label">Total Correct</div>
+        <div id="statCorrect" class="ep-stat-value">0</div>
+      </div>
+    </div>
+
+    <!-- Student Profile -->
+    <div class="ep-card">
+      <div class="ep-section-header">
+        <h2>My Profile</h2>
+      </div>
+      <div id="profileAlert" class="ep-alert"></div>
+      <form id="profileForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end;">
+        <div class="ep-field" style="margin: 0;">
+          <label for="profName">Full Name</label>
+          <input type="text" id="profName" required />
+        </div>
+        <div class="ep-field" style="margin: 0;">
+          <label for="profEmail">Email (read-only)</label>
+          <input type="email" id="profEmail" disabled />
+        </div>
+        <div class="ep-field" style="margin: 0;">
+          <label for="profSchool">School</label>
+          <input type="text" id="profSchool" placeholder="e.g., Adama Secondary School" />
+        </div>
+        <div class="ep-field" style="margin: 0;">
+          <label for="profGrade">Grade</label>
+          <input type="text" id="profGrade" placeholder="Grade 12" />
+        </div>
+        <div>
+          <button type="submit" class="ep-btn ep-btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Exam History -->
+    <div class="ep-card">
+      <div class="ep-section-header">
+        <h2>My Exam Results History</h2>
+        <select id="subjectFilter" style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <option value="ALL">All Subjects</option>
+          <option value="Biology">Biology</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Full Mock Exam">Full Mock Exam</option>
+        </select>
+      </div>
+
+      <div class="ep-table-wrap">
+        <table class="ep-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Score</th>
+              <th>Percentage</th>
+              <th>Time Taken</th>
+              <th>Date Submitted</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5">Loading results...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    let currentProfile = null;
+    let allAttempts = [];
+
+    document.getElementById("logoutBtn").addEventListener("click", () => window.ExamAuth.logout());
+
+    function scoreBadge(pct) {
+      const n = Number(pct);
+      const cls = n >= 75 ? "ep-badge-pass" : n >= 50 ? "ep-badge-mid" : "ep-badge-low";
+      return `<span class="ep-badge ${cls}">${n.toFixed(1)}%</span>`;
+    }
+
+    function renderAttempts() {
+      const filter = document.getElementById("subjectFilter").value;
+      const rows = filter === "ALL"
+        ? allAttempts
+        : allAttempts.filter((a) => a.subject.toLowerCase() === filter.toLowerCase());
+
+      const tbody = document.getElementById("historyBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b;">No exam attempts yet. Click "Take an Exam" to start!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((a) => `
+        <tr>
+          <td><strong>${a.subject}</strong></td>
+          <td>${a.correct_answers} / ${a.total_questions}</td>
+          <td>${scoreBadge(a.percentage)}</td>
+          <td>${window.ExamAuth.formatDuration(a.time_taken_seconds)}</td>
+          <td>${window.ExamAuth.formatDate(a.submitted_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("subjectFilter").addEventListener("change", renderAttempts);
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById("profileAlert");
+      alertBox.className = "ep-alert";
+
+      const updates = {
+        full_name: document.getElementById("profName").value.trim(),
+        school: document.getElementById("profSchool").value.trim(),
+        grade: document.getElementById("profGrade").value.trim()
+      };
+
+      const { error } = await window.sb
+        .from("profiles")
+        .update(updates)
+        .eq("id", currentProfile.id);
+
+      if (error) {
+        alertBox.textContent = error.message;
+        alertBox.className = "ep-alert show error";
+      } else {
+        document.getElementById("welcomeName").textContent = `Welcome, ${updates.full_name}`;
+        alertBox.textContent = "Profile updated successfully.";
+        alertBox.className = "ep-alert show success";
+      }
+    });
+
+    async function init() {
+      currentProfile = await window.ExamAuth.requireStudent();
+      if (!currentProfile) return;
+
+      document.getElementById("welcomeName").textContent = `Welcome, ${currentProfile.full_name}`;
+      document.getElementById("profName").value = currentProfile.full_name || "";
+      document.getElementById("profEmail").value = currentProfile.email || "";
+      document.getElementById("profSchool").value = currentProfile.school || "";
+      document.getElementById("profGrade").value = currentProfile.grade || "";
+
+      if (currentProfile.role === "admin") {
+        document.getElementById("adminLink").style.display = "inline-flex";
+      }
+
+      const { data, error } = await window.sb
+        .from("exam_attempts")
+        .select("*")
+        .eq("student_id", currentProfile.id)
+        .order("submitted_at", { ascending: false });
+
+      if (error) {
+        document.getElementById("historyBody").innerHTML = `<tr><td colspan="5">Error: ${error.message}</td></tr>`;
+        return;
+      }
+
+      allAttempts = data || [];
+      document.getElementById("statTotal").textContent = allAttempts.length;
+
+      if (allAttempts.length) {
+        const avg = allAttempts.reduce((sum, x) => sum + Number(x.percentage), 0) / allAttempts.length;
+        const best = Math.max(...allAttempts.map((x) => Number(x.percentage)));
+        const totalCorrect = allAttempts.reduce((sum, x) => sum + Number(x.correct_answers), 0);
+
+        document.getElementById("statAvg").textContent = `${avg.toFixed(1)}%`;
+        document.getElementById("statBest").textContent = `${best.toFixed(1)}%`;
+        document.getElementById("statCorrect").textContent = totalCorrect;
+      }
+
+      renderAttempts();
+    }
+
+    init();
+  </script>
+</body>
+</html>
