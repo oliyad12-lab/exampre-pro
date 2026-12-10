@@ -6,6 +6,9 @@
   <title>ExamPrep Pro — Timed Practice Exam Portal</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="./backend-ui.css" />
+  <style id="authGuardStyle">
+    body { display: none !important; }
+  </style>
 </head>
 <body>
   <!-- TOP NAVIGATION -->
@@ -27,7 +30,7 @@
         </div>
         <button class="icon-btn" id="soundToggleBtn" title="Toggle timer sounds">🔊</button>
         <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light mode">🌙</button>
-        <button class="btn btn-outline btn-sm" id="openBankManagerBtn">📚 Manage Bank</button>
+        <button class="btn btn-outline btn-sm" id="openBankManagerBtn" style="display: none;">📚 Manage Bank</button>
       </div>
     </div>
   </header>
@@ -499,6 +502,32 @@
   <!-- Supabase & Backend Connection -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
+  <script>
+    (async function () {
+      try {
+        if (!window.sb) {
+          window.location.replace("./login.html");
+          return;
+        }
+        const { data, error } = await window.sb.auth.getSession();
+        if (error || !data || !data.session) {
+          window.location.replace("./login.html");
+          return;
+        }
+
+        const profile = await window.ExamAuth.getCurrentProfile();
+        const manageBtn = document.getElementById("openBankManagerBtn");
+        if (manageBtn) {
+          manageBtn.style.display = (profile && profile.role === "admin") ? "" : "none";
+        }
+
+        const guard = document.getElementById("authGuardStyle");
+        if (guard) guard.remove();
+      } catch (err) {
+        window.location.replace("./login.html");
+      }
+    })();
+  </script>
   <script src="./exam-backend.js"></script>
 
   <script src="script.js"></script>
