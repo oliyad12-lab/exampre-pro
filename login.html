@@ -48,17 +48,36 @@
       alertBox.className = `ep-alert show ${type}`;
     }
 
-    async function redirectByRole() {
-      const profile = await window.ExamAuth.getCurrentProfile();
-      if (!profile) return;
-      window.location.href = profile.role === "admin" ? "./admin.html" : "./dashboard.html";
+    async function redirectByRole(forceRedirect = false) {
+      try {
+        const session = await window.ExamAuth.getSession();
+        if (!session) return;
+
+        const profile = await window.ExamAuth.getCurrentProfile();
+        if (profile && profile.role === "admin") {
+          window.location.href = "./admin.html";
+          return;
+        }
+        if (profile || forceRedirect) {
+          window.location.href = "./dashboard.html";
+        }
+      } catch (err) {
+        console.error("Redirect error:", err);
+        if (forceRedirect) {
+          window.location.href = "./dashboard.html";
+        }
+      }
     }
 
-    redirectByRole();
+    redirectByRole(false);
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       alertBox.className = "ep-alert";
+
+      if (!window.sb) {
+        return showAlert("Supabase failed to load. Check your internet connection.", "error");
+      }
 
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -66,15 +85,21 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Signing in...";
 
-      const { error } = await window.sb.auth.signInWithPassword({ email, password });
+      try {
+        const { error } = await window.sb.auth.signInWithPassword({ email, password });
 
-      if (error) {
+        if (error) {
+          showAlert(error.message, "error");
+          return;
+        }
+
+        await redirectByRole(true);
+      } catch (err) {
+        showAlert("Login failed: " + (err.message || "Please try again."), "error");
+      } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Sign In";
-        return showAlert(error.message, "error");
       }
-
-      await redirectByRole();
     });
   </script>
 </body>
